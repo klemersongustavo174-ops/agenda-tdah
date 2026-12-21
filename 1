@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda para TDAH — Meu Dia, Meu Ritmo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            paper: '#F6F4EF',
+            sage: {
+              DEFAULT: '#5E8C6A',
+              dark: '#486F52',
+              light: '#EBF2EC',
+              border: '#C4D7C8',
+              soft: '#76A882'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-app: #F6F4EF;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #FAF9F6;
+      --border-card: rgba(203, 213, 225, 0.8);
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --accent: #5E8C6A;
+      --accent-hover: #486F52;
+      --accent-light: #EBF2EC;
+      --accent-border: #C4D7C8;
+    }
+    html.dark {
+      --bg-app: #181B18;
+      --bg-card: #232723;
+      --bg-subtle: #1D211D;
+      --border-card: rgba(118, 168, 130, 0.22);
+      --text-main: #E5E7E2;
+      --text-muted: #9CA39B;
+      --accent: #76A882;
+      --accent-hover: #89BA95;
+      --accent-light: rgba(118, 168, 130, 0.16);
+      --accent-border: rgba(118, 168, 130, 0.34);
+    }
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .app-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .app-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .app-accent-box {
+      background-color: var(--accent-light);
+      border: 1px solid var(--accent-border);
+    }
+    .app-text-muted { color: var(--text-muted); }
+    .app-text-accent { color: var(--accent); }
+    .app-bg-accent { background-color: var(--accent); }
+    .app-bg-accent:hover { background-color: var(--accent-hover); }
+    .smooth { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    .custom-checkbox:checked + input[type="text"],
+    .custom-checkbox:checked + span {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+    .survival-hidden { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+  <!-- Toast de Confirmação -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] bg-slate-900 dark:bg-emerald-950 text-white text-sm font-medium px-5 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none smooth flex items-center gap-2 border border-white/10">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span id="toast-message">Ação concluída!</span>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-24 flex-1">
+
+    <!-- Cabeçalho -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div class="flex items-start justify-between sm:justify-start gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Agenda para TDAH</h1>
+          <p class="text-xs sm:text-sm font-semibold app-text-accent uppercase tracking-wider mt-0.5">
+            Meu Dia, Meu Ritmo
+          </p>
+        </div>
+        <button type="button" id="theme-toggle-mobile" aria-label="Alternar modo escuro"
+          class="sm:hidden p-2.5 rounded-xl app-card shadow-sm app-text-muted smooth">
+          <svg class="theme-icon-moon w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2.5 self-start sm:self-auto">
+        <nav class="grid grid-cols-2 sm:flex app-card rounded-2xl p-1 shadow-sm gap-1" aria-label="Navegação principal">
+          <button type="button" data-tab="hoje" onclick="window.switchTab('hoje')"
+            class="tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold smooth app-bg-accent text-white shadow-sm">
+            Hoje
+          </button>
+          <button type="button" data-tab="semana" onclick="window.switchTab('semana')"
+            class="tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold smooth app-text-muted">
+            Semana
+          </button>
+          <button type="button" data-tab="listas" onclick="window.switchTab('listas')"
+            class="tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold smooth app-text-muted">
+            2027 &amp; Listas
+          </button>
+          <button type="button" data-tab="historico" onclick="window.switchTab('historico')"
+            class="tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold smooth app-text-muted">
+            Histórico
+          </button>
+        </nav>
+
+        <button type="button" id="theme-toggle-desktop" aria-label="Alternar modo escuro" title="Alternar modo claro/escuro"
+          class="hidden sm:inline-flex p-2.5 rounded-xl app-card shadow-sm app-text-muted hover:opacity-80 smooth">
+          <svg class="theme-icon-moon w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- ABA: HOJE                                             -->
+    <!-- ===================================================== -->
+    <section id="tab-hoje" style="display: block;" class="space-y-5">
+      <!-- Data, Tempo de Tela e Dia da Semana -->
+      <div class="app-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <label for="today-date" class="text-xs font-bold uppercase tracking-wider app-text-muted">Data</label>
+            <input type="date" id="today-date"
+              class="text-sm font-semibold app-subtle rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 smooth" />
+          </div>
+          <div id="screentime-row" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl app-subtle self-start sm:self-auto">
+            <label for="today-screentime" class="text-xs font-semibold app-text-muted">Tempo de tela</label>
+            <input type="text" id="today-screentime" placeholder="ex: 4h30"
+              class="w-24 app-card rounded-lg px-2.5 py-1 text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-1.5 sm:gap-2" id="weekday-group" aria-label="Dia da semana">
+          <button type="button" data-day="0" class="weekday-btn flex-1 h-9 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 app-text-muted smooth">S</button>
+          <button type="button" data-day="1" class="weekday-btn flex-1 h-9 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 app-text-muted smooth">T</button>
+          <button type="button" data-day="2" class="weekday-btn flex-1 h-9 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 app-text-muted smooth">Q</button>
+          <button type="button" data-day="3" class="weekday-btn flex-1 h-9 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 app-text-muted smooth">Q</button>
+          <button type="button" data-day="4" class="weekday-btn flex-1 h-9 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 app-text-muted smooth">S</button>
+          <button type="button" data-day="5" class="weekday-btn flex-1 h-9 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 app-text-muted smooth">S</button>
+          <button type="button" data-day="6" class="weekday-btn flex-1 h-9 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 app-text-muted smooth">D</button>
+        </div>
+      </div>
+
+      <!-- Energia do Dia -->
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Energia do dia</h2>
+            <p class="text-xs app-text-muted mt-0.5">Como você está hoje? Ajuste o tamanho das suas metas.</p>
+          </div>
+          <span id="energy-status-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full app-subtle app-text-muted">
+            <span id="energy-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="energy-status-text">Não definida</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button type="button" data-energy="baixa"
+            class="energy-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-rose-200 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800/60 dark:text-rose-200 hover:opacity-90 smooth">
+            <span class="text-sm font-bold">Baixa</span>
+            <span class="text-[11px] opacity-80 mt-0.5">Modo sobrevivência</span>
+          </button>
+          <button type="button" data-energy="media"
+            class="energy-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-amber-200 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800/60 dark:text-amber-200 hover:opacity-90 smooth">
+            <span class="text-sm font-bold">Média</span>
+            <span class="text-[11px] opacity-80 mt-0.5">Ritmo normal</span>
+          </button>
+          <button type="button" data-energy="boa"
+            class="energy-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-lime-200 bg-lime-50 text-lime-800 dark:bg-lime-950/40 dark:border-lime-800/60 dark:text-lime-200 hover:opacity-90 smooth">
+            <span class="text-sm font-bold">Boa</span>
+            <span class="text-[11px] opacity-80 mt-0.5">Bom rendimento</span>
+          </button>
+          <button type="button" data-energy="alta"
+            class="energy-btn flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800/60 dark:text-emerald-200 hover:opacity-90 smooth">
+            <span class="text-sm font-bold">Alta</span>
+            <span class="text-[11px] opacity-80 mt-0.5">Energia máxima</span>
+          </button>
+        </div>
+
+        <div id="survival-banner" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 text-rose-800 dark:text-rose-200 text-xs font-medium">
+            <span class="text-base leading-none">🌿</span>
+            <span><strong>Modo sobrevivência ativado</strong> — foque apenas na Prioridade 01, Pausa, Retomar e Comemoração.</span>
+          </div>
+          <button type="button" id="toggle-show-all-btn" class="self-start sm:self-auto shrink-0 text-[11px] font-bold px-3 py-1.5 rounded-lg bg-white dark:bg-rose-900/50 border border-rose-200 dark:border-rose-700/60 text-rose-700 dark:text-rose-100 hover:opacity-80 smooth">
+            Mostrar tudo
+          </button>
+        </div>
+      </div>
+
+      <!-- Top 3 Prioridades -->
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Top 3 Prioridades</h2>
+          <p id="priorities-helper" class="text-xs app-text-muted mt-0.5">Apenas o que realmente importa hoje. Se concluir estas três, o dia foi um sucesso.</p>
+        </div>
+        <div class="space-y-3">
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle smooth">
+            <span class="text-sm font-extrabold app-text-accent w-6 select-none">01</span>
+            <input type="checkbox" id="p1-check" class="custom-checkbox w-5 h-5 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <input type="text" id="p1-text" placeholder="Escreva sua prioridade nº 1..." class="w-full bg-transparent text-sm placeholder:opacity-50 focus:outline-none" />
+          </label>
+          <label id="p2-row" class="flex items-center gap-3 p-3 rounded-xl app-subtle smooth">
+            <span class="text-sm font-extrabold app-text-accent w-6 select-none">02</span>
+            <input type="checkbox" id="p2-check" class="custom-checkbox w-5 h-5 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <input type="text" id="p2-text" placeholder="Escreva sua prioridade nº 2..." class="w-full bg-transparent text-sm placeholder:opacity-50 focus:outline-none" />
+          </label>
+          <label id="p3-row" class="flex items-center gap-3 p-3 rounded-xl app-subtle smooth">
+            <span class="text-sm font-extrabold app-text-accent w-6 select-none">03</span>
+            <input type="checkbox" id="p3-check" class="custom-checkbox w-5 h-5 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <input type="text" id="p3-text" placeholder="Escreva sua prioridade nº 3..." class="w-full bg-transparent text-sm placeholder:opacity-50 focus:outline-none" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Hábitos Essenciais -->
+      <div id="habits-card" class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Hábitos Essenciais</h2>
+          <p class="text-xs app-text-muted mt-0.5">Conecte seu dia às suas intenções de longo prazo.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle cursor-pointer smooth">
+            <input type="checkbox" id="habit-water" class="custom-checkbox w-4 h-4 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-medium">💧 Água / Hidratação</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle cursor-pointer smooth">
+            <input type="checkbox" id="habit-workout" class="custom-checkbox w-4 h-4 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-medium">🏋️ Treino / Suplementos</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle cursor-pointer smooth">
+            <input type="checkbox" id="habit-screen" class="custom-checkbox w-4 h-4 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-medium">📵 Tempo de tela na meta</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle cursor-pointer smooth">
+            <input type="checkbox" id="habit-reading" class="custom-checkbox w-4 h-4 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-medium">📖 Leitura</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle cursor-pointer smooth">
+            <input type="checkbox" id="habit-sleep" class="custom-checkbox w-4 h-4 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-medium">🌙 Sono / ciclo circadiano</span>
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle cursor-pointer smooth">
+            <input type="checkbox" id="habit-study" class="custom-checkbox w-4 h-4 rounded accent-[#5E8C6A] cursor-pointer shrink-0" />
+            <span class="text-xs sm:text-sm font-medium">📚 Estudo focado</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Pausa Intencional + Cronômetro -->
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Pausa intencional</h2>
+          <label for="today-pause" class="block text-xs app-text-muted mt-0.5">O que pode esperar para eu me cuidar hoje?</label>
+        </div>
+        <textarea id="today-pause" rows="2" placeholder="Ex.: descansar longe da tela, ir treinar..."
+          class="w-full rounded-xl app-subtle p-3.5 text-sm placeholder:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 smooth resize-none"></textarea>
+
+        <div class="rounded-xl app-accent-box p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider app-text-accent">Cronômetro de Pausa</div>
+            <div id="timer-display" class="text-2xl font-extrabold tabular-nums leading-none mt-1">15:00</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl app-card p-1">
+              <button type="button" data-min="5" class="timer-preset px-2.5 py-1 rounded-lg text-xs font-semibold app-text-muted smooth">5m</button>
+              <button type="button" data-min="10" class="timer-preset px-2.5 py-1 rounded-lg text-xs font-semibold app-text-muted smooth">10m</button>
+              <button type="button" data-min="15" class="timer-preset px-2.5 py-1 rounded-lg text-xs font-semibold app-bg-accent text-white smooth">15m</button>
+              <button type="button" data-min="20" class="timer-preset px-2.5 py-1 rounded-lg text-xs font-semibold app-text-muted smooth">20m</button>
+            </div>
+            <button type="button" id="timer-toggle-btn" class="px-4 py-2 rounded-xl text-xs font-bold app-bg-accent text-white smooth shadow-sm">Iniciar</button>
+            <button type="button" id="timer-reset-btn" class="px-3 py-2 rounded-xl text-xs font-semibold app-card app-text-muted hover:opacity-80 smooth">Zerar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retomar -->
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Retomar (Anti-travamento)</h2>
+          <label for="today-resume" class="block text-xs app-text-muted mt-0.5">Depois da pausa, qual é o próximo passo mais simples possível?</label>
+        </div>
+        <textarea id="today-resume" rows="2" placeholder="Ex.: abrir o caderno e ler 1 parágrafo..."
+          class="w-full rounded-xl app-subtle p-3.5 text-sm placeholder:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 smooth resize-none"></textarea>
+      </div>
+
+      <!-- Foco Único & Comemoração -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div id="focus-card" class="app-card rounded-2xl p-5 shadow-sm flex flex-col gap-2.5">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Foco único do dia</h2>
+            <label for="today-focus" class="block text-xs app-text-muted mt-0.5">Hoje eu escolho focar em:</label>
+          </div>
+          <textarea id="today-focus" rows="3" placeholder="Uma intenção principal..."
+            class="w-full flex-1 rounded-xl app-subtle p-3 text-sm placeholder:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 smooth resize-none"></textarea>
+        </div>
+        <div id="win-card" class="app-card rounded-2xl p-5 shadow-sm flex flex-col gap-2.5 md:col-span-1">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Comemoração</h2>
+            <label for="today-win" class="block text-xs app-text-muted mt-0.5">Uma conquista de hoje (mesmo pequena):</label>
+          </div>
+          <textarea id="today-win" rows="3" placeholder="Algo que você conseguiu fazer..."
+            class="w-full flex-1 rounded-xl app-subtle p-3 text-sm placeholder:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 smooth resize-none"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+        <button type="button" id="save-day-btn"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-bold app-bg-accent text-white shadow-sm smooth">
+          Salvar dia no histórico
+        </button>
+        <button type="button" id="copy-day-btn"
+          class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold app-card shadow-sm hover:opacity-90 smooth">
+          Copiar resumo
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ABA: SEMANA                                           -->
+    <!-- ===================================================== -->
+    <section id="tab-semana" style="display: none;" class="space-y-5">
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Intenção da semana</h2>
+        <textarea id="week-intention" rows="2" placeholder="Qual é o grande foco dos próximos 7 dias?"
+          class="w-full rounded-xl app-subtle p-3.5 text-sm placeholder:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 smooth resize-none"></textarea>
+      </div>
+
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Projetos / Frentes (até 3)</h2>
+        <div class="space-y-3">
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle">
+            <span class="text-sm font-extrabold app-text-accent w-6">01</span>
+            <input type="checkbox" id="wp1-check" class="custom-checkbox w-5 h-5 rounded accent-[#5E8C6A] cursor-pointer" />
+            <input type="text" id="wp1-text" placeholder="Projeto ou frente 1..." class="w-full bg-transparent text-sm focus:outline-none" />
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle">
+            <span class="text-sm font-extrabold app-text-accent w-6">02</span>
+            <input type="checkbox" id="wp2-check" class="custom-checkbox w-5 h-5 rounded accent-[#5E8C6A] cursor-pointer" />
+            <input type="text" id="wp2-text" placeholder="Projeto ou frente 2..." class="w-full bg-transparent text-sm focus:outline-none" />
+          </label>
+          <label class="flex items-center gap-3 p-3 rounded-xl app-subtle">
+            <span class="text-sm font-extrabold app-text-accent w-6">03</span>
+            <input type="checkbox" id="wp3-check" class="custom-checkbox w-5 h-5 rounded accent-[#5E8C6A] cursor-pointer" />
+            <input type="text" id="wp3-text" placeholder="Projeto ou frente 3..." class="w-full bg-transparent text-sm focus:outline-none" />
+          </label>
+        </div>
+      </div>
+
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Compromissos fixos</h2>
+        <div class="space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"><label class="text-xs font-bold uppercase app-text-muted w-24">Segunda</label><input type="text" id="ws-seg" class="w-full rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" /></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"><label class="text-xs font-bold uppercase app-text-muted w-24">Terça</label><input type="text" id="ws-ter" class="w-full rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" /></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"><label class="text-xs font-bold uppercase app-text-muted w-24">Quarta</label><input type="text" id="ws-qua" class="w-full rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" /></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"><label class="text-xs font-bold uppercase app-text-muted w-24">Quinta</label><input type="text" id="ws-qui" class="w-full rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" /></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"><label class="text-xs font-bold uppercase app-text-muted w-24">Sexta</label><input type="text" id="ws-sex" class="w-full rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" /></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"><label class="text-xs font-bold uppercase app-text-muted w-24">Sábado</label><input type="text" id="ws-sab" class="w-full rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" /></div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"><label class="text-xs font-bold uppercase app-text-muted w-24">Domingo</label><input type="text" id="ws-dom" class="w-full rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" /></div>
+        </div>
+      </div>
+
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Revisão rápida de domingo</h2>
+          <button type="button" id="week-open-ideas-btn" class="text-xs font-bold px-3 py-1.5 rounded-xl app-accent-box app-text-accent">
+            💡 Ideias (<span id="week-ideas-count">0</span>)
+          </button>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">O que funcionou bem?</label><textarea id="wr-good" rows="2" class="w-full rounded-xl app-subtle p-3 text-sm resize-none focus:outline-none"></textarea></div>
+        <div><label class="block text-xs font-semibold mb-1">O que sugou energia demais?</label><textarea id="wr-drain" rows="2" class="w-full rounded-xl app-subtle p-3 text-sm resize-none focus:outline-none"></textarea></div>
+        <div><label class="block text-xs font-semibold mb-1">Prioridade #1 para segunda-feira:</label><input type="text" id="wr-next" class="w-full rounded-xl app-subtle px-3.5 py-2.5 text-sm focus:outline-none" /></div>
+      </div>
+
+      <button type="button" id="copy-week-btn" class="w-full sm:w-auto px-5 py-3.5 rounded-xl text-sm font-bold app-bg-accent text-white shadow-sm smooth">
+        Copiar resumo da semana
+      </button>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ABA: 2027 & LISTAS                                    -->
+    <!-- ===================================================== -->
+    <section id="tab-listas" style="display: none;" class="space-y-5">
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Projetos 2027</h2>
+        <div id="list-projetos2027" class="space-y-2"></div>
+        <div class="flex gap-2 pt-1">
+          <input type="text" id="add-projetos2027" placeholder="Adicionar projeto de 2027..." class="flex-1 rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" />
+          <button type="button" onclick="window.addListItem('projetos2027')" class="px-4 py-2 rounded-xl text-xs font-bold app-bg-accent text-white">Adicionar</button>
+        </div>
+      </div>
+
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Hábitos &amp; Intenções Contínuas</h2>
+        <div id="list-habitos" class="space-y-2"></div>
+        <div class="flex gap-2 pt-1">
+          <input type="text" id="add-habitos" placeholder="Adicionar intenção..." class="flex-1 rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" />
+          <button type="button" onclick="window.addListItem('habitos')" class="px-4 py-2 rounded-xl text-xs font-bold app-bg-accent text-white">Adicionar</button>
+        </div>
+      </div>
+
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Compras &amp; Pendências Práticas</h2>
+        <div id="list-compras" class="space-y-2"></div>
+        <div class="flex gap-2 pt-1">
+          <input type="text" id="add-compras" placeholder="Adicionar compra ou pendência..." class="flex-1 rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" />
+          <button type="button" onclick="window.addListItem('compras')" class="px-4 py-2 rounded-xl text-xs font-bold app-bg-accent text-white">Adicionar</button>
+        </div>
+      </div>
+
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Quero Fazer / Lista de Leitura</h2>
+        <div id="list-querofazer" class="space-y-2"></div>
+        <div class="flex gap-2 pt-1">
+          <input type="text" id="add-querofazer" placeholder="Adicionar livro ou meta..." class="flex-1 rounded-xl app-subtle px-3.5 py-2 text-sm focus:outline-none" />
+          <button type="button" onclick="window.addListItem('querofazer')" class="px-4 py-2 rounded-xl text-xs font-bold app-bg-accent text-white">Adicionar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- ABA: HISTÓRICO                                        -->
+    <!-- ===================================================== -->
+    <section id="tab-historico" style="display: none;" class="space-y-5">
+      <div class="app-card rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider app-text-accent">Histórico e Parâmetros</h2>
+          <p class="text-xs app-text-muted mt-0.5">Acompanhe sua constância sem perfeccionismo.</p>
+        </div>
+        <div class="inline-flex app-subtle rounded-xl p-1 self-start sm:self-auto" id="filter-group">
+          <button type="button" data-period="7" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold app-text-muted">7 dias</button>
+          <button type="button" data-period="30" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold app-bg-accent text-white">30 dias</button>
+          <button type="button" data-period="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold app-text-muted">Todos</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="app-card rounded-2xl p-4 shadow-sm"><span class="text-[11px] font-bold uppercase app-text-muted">Dias registrados</span><div id="metric-days" class="text-2xl font-extrabold mt-1">0</div></div>
+        <div class="app-card rounded-2xl p-4 shadow-sm"><span class="text-[11px] font-bold uppercase app-text-muted">Média de energia</span><div id="metric-energy" class="text-lg font-extrabold mt-1.5">—</div></div>
+        <div class="app-card rounded-2xl p-4 shadow-sm"><span class="text-[11px] font-bold uppercase app-text-muted">Prioridades / dia</span><div id="metric-priorities" class="text-2xl font-extrabold app-text-accent mt-1">0 de 3</div></div>
+        <div class="app-card rounded-2xl p-4 shadow-sm"><span class="text-[11px] font-bold uppercase app-text-muted">Dias com treino</span><div id="metric-workout" class="text-2xl font-extrabold mt-1">0</div></div>
+      </div>
+
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold uppercase tracking-wider app-text-accent">Mapa de Energia (Últimos 30 dias)</h3>
+          <span id="heatmap-tooltip" class="text-xs app-text-muted">Toque em um dia para ver detalhes</span>
+        </div>
+        <div id="energy-heatmap" class="grid grid-cols-6 sm:grid-cols-10 gap-2"></div>
+      </div>
+
+      <div id="history-list" class="space-y-3"></div>
+
+      <div class="app-card rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider app-text-accent">Backup e Exportação</h3>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" id="export-csv-btn" class="px-4 py-2.5 rounded-xl text-xs font-semibold app-subtle">Exportar CSV</button>
+          <button type="button" id="export-json-btn" class="px-4 py-2.5 rounded-xl text-xs font-semibold app-subtle">Exportar Backup (.json)</button>
+          <label for="import-json-input" class="px-4 py-2.5 rounded-xl text-xs font-semibold app-subtle cursor-pointer">
+            Importar Backup (.json)
+            <input type="file" id="import-json-input" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Botão Flutuante: Estacionamento de Ideias -->
+  <button type="button" id="ideas-fab"
+    class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full app-bg-accent text-white text-sm font-bold shadow-lg hover:scale-105 smooth">
+    <span>💡 Ideias</span>
+    <span id="ideas-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-white/25 text-[11px] font-extrabold">0</span>
+  </button>
+
+  <!-- Backdrop & Drawer de Ideias -->
+  <div id="ideas-backdrop" class="fixed inset-0 z-50 bg-black/40 opacity-0 pointer-events-none smooth"></div>
+  <aside id="ideas-drawer" aria-label="Estacionamento de Ideias"
+    class="fixed top-0 right-0 bottom-0 z-[60] w-full max-w-sm app-card shadow-2xl transform translate-x-full smooth flex flex-col">
+    <div class="p-5 border-b border-slate-200/60 dark:border-white/10 flex items-center justify-between">
+      <div>
+        <h2 class="text-base font-extrabold">💡 Estacionamento de Ideias</h2>
+        <p class="text-xs app-text-muted mt-0.5">Descarregue pensamentos soltos sem sair do foco.</p>
+      </div>
+      <button type="button" id="ideas-close-btn" class="p-2 rounded-xl app-subtle app-text-muted">✕</button>
+    </div>
+    <form id="ideas-form" class="p-4 border-b border-slate-200/60 dark:border-white/10 flex gap-2">
+      <input type="text" id="ideas-input" placeholder="Anote uma ideia, lembrete..." class="flex-1 rounded-xl app-subtle px-3.5 py-2.5 text-sm focus:outline-none" />
+      <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold app-bg-accent text-white">Salvar</button>
+    </form>
+    <div id="ideas-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+  </aside>
+
+  <footer class="w-full border-t border-slate-200/60 dark:border-white/10 py-5 px-4 text-center text-xs font-medium app-text-muted">
+    Lembrete: Feito &gt; Perfeito.
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      const KEY_TODAY = 'tdah_agenda_today_v3';
+      const KEY_WEEK = 'tdah_agenda_week_v3';
+      const KEY_HISTORY = 'tdah_agenda_history_v3';
+      const KEY_IDEAS = 'tdah_agenda_ideas_v3';
+      const KEY_LISTS = 'tdah_agenda_lists_v3';
+      const KEY_THEME = 'tdah_agenda_theme_v3';
+
+      const DAY_NAMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+      const DEFAULT_LISTS = {
+        projetos2027: [
+          { text: 'CNH', done: false },
+          { text: 'Apoio psicológico', done: false },
+          { text: 'ACLS e ATLS — Einstein SP', done: false },
+          { text: 'Óculos', done: false }
+        ],
+        habitos: [
+          { text: 'Reduzir o tempo de tela', done: false },
+          { text: 'Voltar a ler', done: false },
+          { text: 'Regular o ciclo circadiano', done: false },
+          { text: 'Constância na academia e suplementação alimentar', done: false }
+        ],
+        compras: [
+          { text: 'Capa + película + carregador original Apple', done: false },
+          { text: 'Corte de cabelo', done: false }
+        ],
+        querofazer: [
+          { text: 'Ler A Divina Comédia', done: false }
+        ]
+      };
+
+      const ENERGY_INFO = {
+        baixa: { label: 'Baixa', score: 1, heatClass: 'bg-rose-400', badge: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800/60', dot: 'bg-rose-500', active: 'ring-2 ring-rose-400 ring-offset-2 border-rose-400' },
+        media: { label: 'Média', score: 2, heatClass: 'bg-amber-400', badge: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800/60', dot: 'bg-amber-500', active: 'ring-2 ring-amber-400 ring-offset-2 border-amber-400' },
+        boa: { label: 'Boa', score: 3, heatClass: 'bg-lime-400', badge: 'bg-lime-50 text-lime-800 border-lime-200 dark:bg-lime-950/50 dark:text-lime-200 dark:border-lime-800/60', dot: 'bg-lime-500', active: 'ring-2 ring-lime-500 ring-offset-2 border-lime-500' },
+        alta: { label: 'Alta', score: 4, heatClass: 'bg-[#5E8C6A]', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800/60', dot: 'bg-emerald-500', active: 'ring-2 ring-emerald-500 ring-offset-2 border-emerald-500' }
+      };
+
+      function getTodayISO() {
+        const now = new Date();
+        return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+      function getMondayIdx(d) {
+        const day = d.getDay();
+        return day === 0 ? 6 : day - 1;
+      }
+      function loadJSON(key, fallback) {
+        try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; }
+      }
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function emptyToday() {
+        return {
+          date: getTodayISO(),
+          weekdayIdx: getMondayIdx(new Date()),
+          energy: null,
+          priorities: [{ text: '', done: false }, { text: '', done: false }, { text: '', done: false }],
+          habits: { water: false, workout: false, screen: false, reading: false, sleep: false, study: false },
+          screenTime: '',
+          pause: '',
+          resume: '',
+          focus: '',
+          win: ''
+        };
+      }
+      function emptyWeek() {
+        return {
+          intention: '',
+          projects: [{ text: '', done: false }, { text: '', done: false }, { text: '', done: false }],
+          schedule: { seg: '', ter: '', qua: '', qui: '', sex: '', sab: '', dom: '' },
+          review: { good: '', drain: '', next: '' }
+        };
+      }
+
+      let todayData = Object.assign(emptyToday(), loadJSON(KEY_TODAY, {}));
+      todayData.habits = Object.assign({ water: false, workout: false, screen: false, reading: false, sleep: false, study: false }, todayData.habits || {});
+      let weekData = Object.assign(emptyWeek(), loadJSON(KEY_WEEK, {}));
+      let listsData = Object.assign({}, DEFAULT_LISTS, loadJSON(KEY_LISTS, {}));
+      let historyData = loadJSON(KEY_HISTORY, []);
+      if (!Array.isArray(historyData)) historyData = [];
+      let ideasData = loadJSON(KEY_IDEAS, []);
+      if (!Array.isArray(ideasData)) ideasData = [];
+      let currentPeriod = '30';
+      let survivalShowAll = false;
+
+      // Toast & Clipboard
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = msg;
+        el.classList.remove('opacity-0', 'pointer-events-none');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0', 'pointer-events-none');
+        }, 2500);
+      }
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Resumo copiado!'); } catch (e) { showToast('Não foi possível copiar.'); }
+        document.body.removeChild(ta);
+      }
+
+      // Theme
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', isDark));
+        document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', !isDark));
+      }
+      applyTheme(loadJSON(KEY_THEME, 'light'));
+      function toggleTheme() {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        saveJSON(KEY_THEME, next);
+      }
+      document.getElementById('theme-toggle-desktop').addEventListener('click', toggleTheme);
+      document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+
+      // Tabs
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabSections = {
+        hoje: document.getElementById('tab-hoje'),
+        semana: document.getElementById('tab-semana'),
+        listas: document.getElementById('tab-listas'),
+        historico: document.getElementById('tab-historico')
+      };
+      window.switchTab = function (name) {
+        Object.keys(tabSections).forEach(k => {
+          if (tabSections[k]) tabSections[k].style.display = (k === name) ? 'block' : 'none';
+        });
+        tabButtons.forEach(btn => {
+          const active = btn.getAttribute('data-tab') === name;
+          btn.className = active
+            ? 'tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold smooth app-bg-accent text-white shadow-sm'
+            : 'tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold smooth app-text-muted';
+        });
+        if (name === 'historico') renderHistory();
+        if (name === 'listas') renderLists();
+      };
+
+      // Hoje UI
+      const dateEl = document.getElementById('today-date');
+      const screenEl = document.getElementById('today-screentime');
+      const weekdayBtns = document.querySelectorAll('.weekday-btn');
+      const energyBtns = document.querySelectorAll('.energy-btn');
+      const survivalBanner = document.getElementById('survival-banner');
+      const toggleShowAllBtn = document.getElementById('toggle-show-all-btn');
+      const pEls = [
+        { c: document.getElementById('p1-check'), t: document.getElementById('p1-text') },
+        { c: document.getElementById('p2-check'), t: document.getElementById('p2-text') },
+        { c: document.getElementById('p3-check'), t: document.getElementById('p3-text') }
+      ];
+      const habitMap = {
+        water: document.getElementById('habit-water'),
+        workout: document.getElementById('habit-workout'),
+        screen: document.getElementById('habit-screen'),
+        reading: document.getElementById('habit-reading'),
+        sleep: document.getElementById('habit-sleep'),
+        study: document.getElementById('habit-study')
+      };
+
+      function applySurvivalMode() {
+        const isLow = todayData.energy === 'baixa';
+        survivalBanner.classList.toggle('hidden', !isLow);
+        const hideExtras = isLow && !survivalShowAll;
+        document.getElementById('p2-row').classList.toggle('survival-hidden', hideExtras);
+        document.getElementById('p3-row').classList.toggle('survival-hidden', hideExtras);
+        document.getElementById('screentime-row').classList.toggle('survival-hidden', hideExtras);
+        document.getElementById('habits-card').classList.toggle('survival-hidden', hideExtras);
+        document.getElementById('focus-card').classList.toggle('survival-hidden', hideExtras);
+        document.getElementById('win-card').classList.toggle('md:col-span-2', hideExtras);
+        toggleShowAllBtn.textContent = hideExtras ? 'Mostrar tudo' : 'Voltar ao modo simples';
+      }
+
+      toggleShowAllBtn.addEventListener('click', () => { survivalShowAll = !survivalShowAll; applySurvivalMode(); });
+
+      function renderToday() {
+        dateEl.value = todayData.date || getTodayISO();
+        screenEl.value = todayData.screenTime || '';
+        weekdayBtns.forEach((b, i) => {
+          b.className = (i === todayData.weekdayIdx)
+            ? 'weekday-btn flex-1 h-9 rounded-xl text-xs font-extrabold app-bg-accent text-white shadow-sm smooth'
+            : 'weekday-btn flex-1 h-9 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 app-text-muted smooth';
+        });
+        energyBtns.forEach(b => {
+          const k = b.getAttribute('data-energy');
+          const cls = ENERGY_INFO[k].active.split(' ');
+          b.classList.remove(...cls);
+          if (todayData.energy === k) b.classList.add(...cls);
+        });
+        const eBadge = document.getElementById('energy-status-badge');
+        const eDot = document.getElementById('energy-status-dot');
+        const eText = document.getElementById('energy-status-text');
+        if (todayData.energy && ENERGY_INFO[todayData.energy]) {
+          const info = ENERGY_INFO[todayData.energy];
+          eBadge.className = `inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border ${info.badge}`;
+          eDot.className = `w-2 h-2 rounded-full ${info.dot}`;
+          eText.textContent = info.label;
+        } else {
+          eBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full app-subtle app-text-muted';
+          eDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          eText.textContent = 'Não definida';
+        }
+        pEls.forEach((item, i) => {
+          const p = todayData.priorities[i] || { text: '', done: false };
+          item.c.checked = Boolean(p.done);
+          item.t.value = p.text || '';
+        });
+        Object.keys(habitMap).forEach(k => { habitMap[k].checked = Boolean(todayData.habits[k]); });
+        document.getElementById('today-pause').value = todayData.pause || '';
+        document.getElementById('today-resume').value = todayData.resume || '';
+        document.getElementById('today-focus').value = todayData.focus || '';
+        document.getElementById('today-win').value = todayData.win || '';
+        applySurvivalMode();
+      }
+
+      dateEl.addEventListener('change', () => {
+        todayData.date = dateEl.value;
+        if (dateEl.value) {
+          const [y, m, d] = dateEl.value.split('-').map(Number);
+          todayData.weekdayIdx = getMondayIdx(new Date(y, m - 1, d));
+        }
+        saveJSON(KEY_TODAY, todayData);
+        renderToday();
+      });
+      screenEl.addEventListener('input', () => { todayData.screenTime = screenEl.value; saveJSON(KEY_TODAY, todayData); });
+      weekdayBtns.forEach((b, i) => b.addEventListener('click', () => { todayData.weekdayIdx = i; saveJSON(KEY_TODAY, todayData); renderToday(); }));
+      energyBtns.forEach(b => b.addEventListener('click', () => {
+        const k = b.getAttribute('data-energy');
+        todayData.energy = todayData.energy === k ? null : k;
+        if (todayData.energy === 'baixa') survivalShowAll = false;
+        saveJSON(KEY_TODAY, todayData);
+        renderToday();
+      }));
+      pEls.forEach((item, i) => {
+        item.c.addEventListener('change', () => { todayData.priorities[i].done = item.c.checked; saveJSON(KEY_TODAY, todayData); });
+        item.t.addEventListener('input', () => { todayData.priorities[i].text = item.t.value; saveJSON(KEY_TODAY, todayData); });
+      });
+      Object.keys(habitMap).forEach(k => {
+        habitMap[k].addEventListener('change', () => { todayData.habits[k] = habitMap[k].checked; saveJSON(KEY_TODAY, todayData); });
+      });
+      ['pause', 'resume', 'focus', 'win'].forEach(field => {
+        document.getElementById('today-' + field).addEventListener('input', e => { todayData[field] = e.target.value; saveJSON(KEY_TODAY, todayData); });
+      });
+
+      // Timer
+      let timerMin = 15, timerSec = 900, timerInterval = null;
+      const timerDisp = document.getElementById('timer-display');
+      const timerToggle = document.getElementById('timer-toggle-btn');
+      const presetBtns = document.querySelectorAll('.timer-preset');
+      function updateTimerUI() {
+        timerDisp.textContent = `${String(Math.floor(timerSec / 60)).padStart(2, '0')}:${String(timerSec % 60).padStart(2, '0')}`;
+        timerToggle.textContent = timerInterval ? 'Pausar' : 'Iniciar';
+        presetBtns.forEach(b => {
+          const active = Number(b.getAttribute('data-min')) === timerMin;
+          b.className = active ? 'timer-preset px-2.5 py-1 rounded-lg text-xs font-semibold app-bg-accent text-white smooth' : 'timer-preset px-2.5 py-1 rounded-lg text-xs font-semibold app-text-muted smooth';
+        });
+      }
+      function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+      presetBtns.forEach(b => b.addEventListener('click', () => { stopTimer(); timerMin = Number(b.getAttribute('data-min')); timerSec = timerMin * 60; updateTimerUI(); }));
+      timerToggle.addEventListener('click', () => {
+        if (timerInterval) stopTimer();
+        else {
+          if (timerSec <= 0) timerSec = timerMin * 60;
+          timerInterval = setInterval(() => {
+            timerSec--;
+            if (timerSec <= 0) { timerSec = 0; stopTimer(); showToast('Pausa concluída!'); }
+            updateTimerUI();
+          }, 1000);
+        }
+        updateTimerUI();
+      });
+      document.getElementById('timer-reset-btn').addEventListener('click', () => { stopTimer(); timerSec = timerMin * 60; updateTimerUI(); });
+
+      // Salvar no histórico
+      document.getElementById('save-day-btn').addEventListener('click', () => {
+        const entry = {
+          date: todayData.date || getTodayISO(),
+          weekdayIdx: todayData.weekdayIdx,
+          energy: todayData.energy,
+          priorities: todayData.priorities.map(p => ({ text: p.text || '', done: Boolean(p.done) })),
+          habits: Object.assign({}, todayData.habits),
+          workout: Boolean(todayData.habits.workout),
+          screenTime: (todayData.screenTime || '').trim(),
+          win: todayData.win || ''
+        };
+        const idx = historyData.findIndex(i => i.date === entry.date);
+        if (idx >= 0) historyData[idx] = entry; else historyData.push(entry);
+        historyData.sort((a, b) => (a.date < b.date ? 1 : -1));
+        saveJSON(KEY_HISTORY, historyData);
+        stopTimer();
+        survivalShowAll = false;
+        todayData = emptyToday();
+        saveJSON(KEY_TODAY, todayData);
+        renderToday();
+        timerSec = timerMin * 60;
+        updateTimerUI();
+        showToast('Dia salvo no histórico!');
+      });
+
+      document.getElementById('copy-day-btn').addEventListener('click', () => {
+        const d = (todayData.date || '').split('-').reverse().join('/');
+        const eLabel = todayData.energy ? ENERGY_INFO[todayData.energy].label : 'Não definida';
+        const pLines = todayData.priorities.map((p, i) => `  ${p.done ? '[x]' : '[ ]'} 0${i + 1}. ${p.text || '—'}`).join('\n');
+        copyText(`📅 ${d} | Energia: ${eLabel} | Tela: ${todayData.screenTime || '—'}\n${pLines}\nPausa: ${todayData.pause || '—'}\nRetomar: ${todayData.resume || '—'}\nFoco: ${todayData.focus || '—'}\nComemoração: ${todayData.win || '—'}`);
+      });
+
+      // Semana
+      const wpEls = [
+        { c: document.getElementById('wp1-check'), t: document.getElementById('wp1-text') },
+        { c: document.getElementById('wp2-check'), t: document.getElementById('wp2-text') },
+        { c: document.getElementById('wp3-check'), t: document.getElementById('wp3-text') }
+      ];
+      const wsKeys = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
+      function renderWeek() {
+        document.getElementById('week-intention').value = weekData.intention || '';
+        wpEls.forEach((item, i) => {
+          const p = weekData.projects[i] || { text: '', done: false };
+          item.c.checked = Boolean(p.done); item.t.value = p.text || '';
+        });
+        wsKeys.forEach(k => { document.getElementById('ws-' + k).value = (weekData.schedule && weekData.schedule[k]) || ''; });
+        document.getElementById('wr-good').value = (weekData.review && weekData.review.good) || '';
+        document.getElementById('wr-drain').value = (weekData.review && weekData.review.drain) || '';
+        document.getElementById('wr-next').value = (weekData.review && weekData.review.next) || '';
+      }
+      document.getElementById('week-intention').addEventListener('input', e => { weekData.intention = e.target.value; saveJSON(KEY_WEEK, weekData); });
+      wpEls.forEach((item, i) => {
+        item.c.addEventListener('change', () => { weekData.projects[i].done = item.c.checked; saveJSON(KEY_WEEK, weekData); });
+        item.t.addEventListener('input', () => { weekData.projects[i].text = item.t.value; saveJSON(KEY_WEEK, weekData); });
+      });
+      wsKeys.forEach(k => document.getElementById('ws-' + k).addEventListener('input', e => { weekData.schedule[k] = e.target.value; saveJSON(KEY_WEEK, weekData); }));
+      ['good', 'drain', 'next'].forEach(k => document.getElementById('wr-' + k).addEventListener('input', e => { weekData.review[k] = e.target.value; saveJSON(KEY_WEEK, weekData); }));
+      document.getElementById('copy-week-btn').addEventListener('click', () => {
+        copyText(`🗓️ Semana — Intenção: ${weekData.intention || '—'}\nFuncionou bem: ${weekData.review.good || '—'}\nSugou energia: ${weekData.review.drain || '—'}\nPrioridade #1 segunda: ${weekData.review.next || '—'}`);
+      });
+
+      // 2027 & Listas
+      function renderLists() {
+        ['projetos2027', 'habitos', 'compras', 'querofazer'].forEach(cat => {
+          const el = document.getElementById('list-' + cat);
+          const arr = listsData[cat] || [];
+          el.innerHTML = arr.map((item, idx) => `
+            <label class="flex items-center gap-3 p-3 rounded-xl app-subtle cursor-pointer">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="window.toggleList('${cat}', ${idx})" class="custom-checkbox w-4 h-4 rounded accent-[#5E8C6A]" />
+              <span class="flex-1 text-sm">${escapeHtml(item.text)}</span>
+              <button type="button" onclick="event.preventDefault(); window.delList('${cat}', ${idx})" class="text-xs app-text-muted hover:text-rose-500 px-1.5">✕</button>
+            </label>
+          `).join('') || '<p class="text-xs app-text-muted">Nenhum item.</p>';
+        });
+      }
+      window.toggleList = (cat, idx) => { listsData[cat][idx].done = !listsData[cat][idx].done; saveJSON(KEY_LISTS, listsData); renderLists(); };
+      window.delList = (cat, idx) => { listsData[cat].splice(idx, 1); saveJSON(KEY_LISTS, listsData); renderLists(); };
+      window.addListItem = cat => {
+        const inp = document.getElementById('add-' + cat);
+        const val = inp.value.trim();
+        if (!val) return;
+        listsData[cat] = listsData[cat] || [];
+        listsData[cat].push({ text: val, done: false });
+        inp.value = '';
+        saveJSON(KEY_LISTS, listsData);
+        renderLists();
+      };
+
+      // Ideias Drawer
+      const ideasDrawer = document.getElementById('ideas-drawer');
+      const ideasBackdrop = document.getElementById('ideas-backdrop');
+      function openIdeas() { ideasDrawer.classList.remove('translate-x-full'); ideasBackdrop.classList.remove('opacity-0', 'pointer-events-none'); ideasBackdrop.classList.add('opacity-100'); }
+      function closeIdeas() { ideasDrawer.classList.add('translate-x-full'); ideasBackdrop.classList.remove('opacity-100'); ideasBackdrop.classList.add('opacity-0', 'pointer-events-none'); }
+      document.getElementById('ideas-fab').addEventListener('click', openIdeas);
+      document.getElementById('week-open-ideas-btn').addEventListener('click', openIdeas);
+      document.getElementById('ideas-close-btn').addEventListener('click', closeIdeas);
+      ideasBackdrop.addEventListener('click', closeIdeas);
+
+      function renderIdeas() {
+        const pending = ideasData.filter(i => !i.done).length;
+        document.getElementById('ideas-badge').textContent = String(pending);
+        document.getElementById('week-ideas-count').textContent = String(pending);
+        const list = document.getElementById('ideas-list');
+        list.innerHTML = ideasData.map((item, idx) => `
+          <div class="flex items-start gap-2.5 p-3 rounded-xl app-subtle">
+            <input type="checkbox" ${item.done ? 'checked' : ''} data-it="${idx}" class="custom-checkbox w-4 h-4 mt-0.5 rounded accent-[#5E8C6A]" />
+            <span class="flex-1 text-sm break-words">${escapeHtml(item.text)}</span>
+            <button type="button" data-id="${idx}" class="text-xs app-text-muted hover:text-rose-500">✕</button>
+          </div>
+        `).join('') || '<p class="text-xs app-text-muted text-center py-8">Nenhuma ideia estacionada.</p>';
+        list.querySelectorAll('[data-it]').forEach(cb => cb.addEventListener('change', () => { ideasData[Number(cb.dataset.it)].done = cb.checked; saveJSON(KEY_IDEAS, ideasData); renderIdeas(); }));
+        list.querySelectorAll('[data-id]').forEach(btn => btn.addEventListener('click', () => { ideasData.splice(Number(btn.dataset.id), 1); saveJSON(KEY_IDEAS, ideasData); renderIdeas(); }));
+      }
+      document.getElementById('ideas-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('ideas-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        ideasData.unshift({ text: val, done: false });
+        inp.value = '';
+        saveJSON(KEY_IDEAS, ideasData);
+        renderIdeas();
+      });
+
+      // Histórico & Heatmap
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentPeriod = btn.dataset.period;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = (b === btn) ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold app-bg-accent text-white' : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold app-text-muted';
+          });
+          renderHistory();
+        });
+      });
+
+      function renderHistory() {
+        let items = [...historyData];
+        if (currentPeriod !== 'all') {
+          const days = Number(currentPeriod);
+          const cutoff = new Date();
+          cutoff.setDate(cutoff.getDate() - (days - 1));
+          const iso = new Date(cutoff.getTime() - cutoff.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+          items = items.filter(i => i.date >= iso);
+        }
+        document.getElementById('metric-days').textContent = String(items.length);
+        const scores = items.filter(i => i.energy && ENERGY_INFO[i.energy]).map(i => ENERGY_INFO[i.energy].score);
+        if (scores.length) {
+          const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+          const lbl = avg < 1.5 ? 'Baixa' : avg < 2.5 ? 'Média' : avg < 3.5 ? 'Boa' : 'Alta';
+          document.getElementById('metric-energy').textContent = `${lbl} (${avg.toFixed(1).replace('.', ',')})`;
+        } else {
+          document.getElementById('metric-energy').textContent = '—';
+        }
+        if (items.length) {
+          const doneSum = items.reduce((acc, i) => acc + (i.priorities || []).filter(p => p.done).length, 0);
+          document.getElementById('metric-priorities').textContent = `${(doneSum / items.length).toFixed(1).replace('.', ',')} de 3`;
+        } else {
+          document.getElementById('metric-priorities').textContent = '0 de 3';
+        }
+        document.getElementById('metric-workout').textContent = String(items.filter(i => i.workout || (i.habits && i.habits.workout)).length);
+
+        const byDate = {};
+        historyData.forEach(i => { byDate[i.date] = i; });
+        const hm = document.getElementById('energy-heatmap');
+        const tipEl = document.getElementById('heatmap-tooltip');
+        const cells = [];
+        const today = new Date();
+        for (let i = 29; i >= 0; i--) {
+          const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+          const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+          const entry = byDate[iso];
+          const info = entry && entry.energy ? ENERGY_INFO[entry.energy] : null;
+          const cls = info ? info.heatClass : 'bg-slate-200 dark:bg-slate-700/60';
+          const label = `${iso.split('-').reverse().join('/')} — ${info ? info.label : 'Sem registro'}`;
+          cells.push(`<button type="button" data-tip="${label}" class="hm-cell aspect-square w-full rounded-md ${cls} hover:scale-110 smooth"></button>`);
+        }
+        hm.innerHTML = cells.join('');
+        hm.querySelectorAll('.hm-cell').forEach(c => {
+          const fn = () => { tipEl.textContent = c.dataset.tip; };
+          c.addEventListener('mouseenter', fn); c.addEventListener('click', fn);
+        });
+
+        const list = document.getElementById('history-list');
+        if (!items.length) {
+          list.innerHTML = '<div class="app-card rounded-2xl border border-dashed p-8 text-center text-sm app-text-muted">Nenhum dia registrado neste período ainda.</div>';
+          return;
+        }
+        list.innerHTML = items.map(item => {
+          const done = (item.priorities || []).filter(p => p.done).length;
+          const info = item.energy ? ENERGY_INFO[item.energy] : null;
+          const badge = info ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${info.badge}">${info.label}</span>` : '';
+          return `
+            <article class="app-card rounded-2xl p-4 shadow-sm space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-extrabold">${item.date.split('-').reverse().join('/')}</span>
+                  ${badge}
+                  <span class="text-[11px] font-bold app-text-accent app-accent-box px-2 py-0.5 rounded-full">${done}/3</span>
+                  ${item.screenTime ? `<span class="text-[11px] app-subtle px-2 py-0.5 rounded-full">Tela: ${escapeHtml(item.screenTime)}</span>` : ''}
+                </div>
+                <button type="button" data-del="${item.date}" class="del-h text-xs app-text-muted hover:text-rose-500">Excluir</button>
+              </div>
+              ${item.win ? `<p class="text-xs app-text-muted"><strong>Conquista:</strong> ${escapeHtml(item.win)}</p>` : ''}
+            </article>
+          `;
+        }).join('');
+        list.querySelectorAll('.del-h').forEach(btn => btn.addEventListener('click', () => {
+          historyData = historyData.filter(i => i.date !== btn.dataset.del);
+          saveJSON(KEY_HISTORY, historyData);
+          renderHistory();
+          showToast('Registro excluído.');
+        }));
+      }
+
+      // Export / Import
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        if (!historyData.length) { showToast('Nenhum registro para exportar.'); return; }
+        const rows = [['Data', 'Energia', 'Prioridades', 'Treino', 'TempoTela', 'Comemoracao']];
+        historyData.forEach(i => rows.push([i.date, i.energy || '', (i.priorities || []).filter(p => p.done).length, i.workout ? 'Sim' : 'Não', i.screenTime || '', `"${(i.win || '').replace(/"/g, '""')}"`]));
+        const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `agenda_tdah_${getTodayISO()}.csv`; a.click();
+      });
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ today: todayData, week: weekData, lists: listsData, history: historyData, ideas: ideasData }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `agenda_tdah_backup_${getTodayISO()}.json`; a.click();
+      });
+      document.getElementById('import-json-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const d = JSON.parse(String(ev.target.result));
+            if (d.today) { todayData = Object.assign(emptyToday(), d.today); saveJSON(KEY_TODAY, todayData); }
+            if (d.week) { weekData = Object.assign(emptyWeek(), d.week); saveJSON(KEY_WEEK, weekData); }
+            if (d.lists) { listsData = Object.assign({}, DEFAULT_LISTS, d.lists); saveJSON(KEY_LISTS, listsData); }
+            if (Array.isArray(d.history)) { historyData = d.history; saveJSON(KEY_HISTORY, historyData); }
+            if (Array.isArray(d.ideas)) { ideasData = d.ideas; saveJSON(KEY_IDEAS, ideasData); }
+            renderToday(); renderWeek(); renderLists(); renderIdeas(); renderHistory();
+            showToast('Backup importado!');
+          } catch (err) { showToast('Arquivo inválido.'); }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      renderToday();
+      renderWeek();
+      renderLists();
+      renderIdeas();
+      renderHistory();
+      updateTimerUI();
+    });
+  </script>
+</body>
+</html>
